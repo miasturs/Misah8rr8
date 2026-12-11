@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mis ahorros</title>
+<meta name="claude:search" content="Gestor de ahorros personal para el teléfono. Permite crear metas de ahorro, registrar depósitos y retiros, ver el avance mensual y una gráfica de los últimos seis meses. Parece una app de finanzas personales, con modo claro y oscuro. También se conoce como savings tracker o control de ahorro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E6B62">
+<meta name="description" content="Control personal de ahorros, metas, depósitos y retiros. Funciona sin conexión.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mis ahorros">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<style>
+:root{--bg:#F2F5F7;--card:#fff;--ink:#0F2233;--mut:#5B6B7A;--line:#E1E8EE;--brand:#0E6B62;--on:#fff;--soft:#DDF1EE;--in:#13805A;--out:#B4472B;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1620;--card:#13232F;--ink:#E8F0F5;--mut:#93A5B4;--line:#223645;--brand:#3CC4B0;--on:#062B26;--soft:#12373A;--in:#4CCB95;--out:#F08A6B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1620;--card:#13232F;--ink:#E8F0F5;--mut:#93A5B4;--line:#223645;--brand:#3CC4B0;--on:#062B26;--soft:#12373A;--in:#4CCB95;--out:#F08A6B;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{max-width:520px;margin:0 auto;padding:18px 16px 120px}
+h1{font-size:24px;margin:4px 2px 14px;font-weight:800;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center}
+h2{font-size:17px;margin:0;font-weight:800}
+small,.lbl{color:var(--mut);font-size:13px}
+.lbl{margin:4px 0 0}
+.num{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.02em}
+.in{color:var(--in)}.out{color:var(--out)}
+.hero{background:var(--brand);color:var(--on);border-radius:22px;padding:22px 20px}
+.hero .big{font-size:38px;line-height:1.1;margin:6px 0 14px}
+.hero .row{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:color-mix(in srgb,var(--on) 15%,transparent);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+.mp{margin-top:16px}.mp small{color:inherit;opacity:.85;display:block;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:24px 2px 0}
+.lnk{background:none;border:0;color:var(--brand);font-weight:700;font-size:14px;padding:4px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:7px 0 5px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .4s}
+.hero .bar{background:color-mix(in srgb,var(--on) 20%,transparent)}.hero .bar i{background:var(--on)}
+.bar.thick{height:12px;margin:12px 0}
+.goal,.tx{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:13px 0;text-align:left}
+.goal:first-child,.tx:first-child{border-top:0}
+.gm{flex:1;min-width:0;display:block}.gm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{width:42px;height:42px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:20px;font-weight:800;flex:none}
+.ic.in{background:var(--soft)}.ic.out{background:color-mix(in srgb,var(--out) 14%,transparent)}
+.ic.big{width:52px;height:52px;font-size:26px}
+.pc{font-size:14px}.r{text-align:right;display:block}
+.dh{margin:18px 2px 0;font-size:13px;font-weight:700;color:var(--mut)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-width:44px;height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.chips button.on{border-color:var(--brand);background:var(--soft)}
+.f button{font-size:14px;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 66px 1fr 1fr;align-items:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:6px 0}
+nav button.on{color:var(--brand)}
+nav .fab{width:54px;height:54px;border-radius:50%;background:var(--brand);color:var(--on);margin:-28px auto 0;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ov{position:fixed;inset:0;background:rgba(5,15,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(28px);opacity:0}}
+label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:46px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.amt{font-size:30px;font-weight:800;text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin-top:12px}
+.seg button{border:0;background:none;padding:10px;border-radius:9px;font-weight:800;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:16px;background:var(--brand);color:var(--on);margin-top:14px}
+.btn.ghost{background:var(--soft);color:var(--brand)}
+.btn.del{background:none;color:var(--out);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:9px 14px;font-size:14px;margin:0;border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:var(--out);font-size:13px;font-weight:600;min-height:18px;margin-top:8px}
+.gh{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.big2{font-size:34px;line-height:1.1}
+.tip{margin:0 0 4px;font-weight:600}
+.row2{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:92%;text-align:center}
+.toast.show{opacity:1}
+.empty{text-align:center;color:var(--mut);padding:18px 8px}
+.hb{background:color-mix(in srgb,var(--on) 15%,transparent);border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:800;color:var(--on)}
+.chips.rc button{min-width:0;height:38px;padding:0 12px;font-size:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="main"></main>
+<nav>
+<button data-a="tab" data-v="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+<button data-a="tab" data-v="goals"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Metas</button>
+<button class="fab" data-a="add" aria-label="Nuevo movimiento"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button data-a="tab" data-v="moves"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Historial</button>
+<button data-a="tab" data-v="settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</button>
+</nav>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='mis-ahorros-v1',ICONS=['🏖️','🏠','🚗','🎓','💍','🛟','💻','🎁'];
+const CUR=[['MXN','Peso mexicano'],['USD','Dólar estadounidense'],['EUR','Euro'],['COP','Peso colombiano'],['ARS','Peso argentino'],['PEN','Sol peruano'],['CLP','Peso chileno']];
+let S={cur:'MXN',theme:'auto',monthly:0,goals:[],tx:[]},view='home',filter='all',touched=false,synced=false,ref=null,pt,curType='in',curIcon=ICONS[0],editing=null;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ld=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dl=s=>ld(s).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
+const money=n=>{try{return new Intl.NumberFormat('es-MX',{style:'currency',currency:S.cur}).format(n)}catch(e){return n.toFixed(2)}};
+const num=v=>parseFloat(String(v).replace(/[,\s]/g,''));
+const sg=t=>t.type==='in'?t.amt:-t.amt;
+const sum=a=>a.reduce((x,t)=>x+t.amt,0);
+const bal=g=>S.tx.reduce((a,t)=>g===undefined||t.goal===g?a+sg(t):a,0);
+const gname=id=>(S.goals.find(g=>g.id===id)||{name:'Ahorro general'}).name;
+const sorted=()=>S.tx.slice().reverse().sort((a,b)=>b.date.localeCompare(a.date));
+
+function save(){touched=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ clearTimeout(pt);pt=setTimeout(()=>{if(ref)ref.set(clone(S)).then(()=>{synced=true}).catch(()=>{synced=false})},600)}
+function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2200)}
+function sheet(h){$('#sheet').innerHTML=h;$('#ov').classList.add('open')}
+function closeSheet(){$('#ov').classList.remove('open')}
+const sure=(b,fn)=>{if(b.dataset.arm){fn();return}const t=b.textContent;b.dataset.arm=1;b.textContent='Toca otra vez para confirmar';setTimeout(()=>{delete b.dataset.arm;b.textContent=t},3000)};
+
+function goalRow(g){const s=Math.max(0,bal(g.id)),p=g.target>0?Math.min(100,s/g.target*100):0;
+ return `<button class="goal" data-a="goal" data-v="${g.id}"><span class="ic">${E(g.icon)}</span><span class="gm"><b>${E(g.name)}</b><span class="bar"><i style="width:${p}%"></i></span><small>${money(s)} de ${money(g.target)}</small></span><span class="pc num">${Math.round(p)}%</span></button>`}
+function txRow(t){const s=t.type==='in'?'+':'−';
+ return `<button class="tx" data-a="tx" data-v="${t.id}"><span class="ic ${t.type}">${s}</span><span class="gm"><b>${E(t.note||(t.type==='in'?'Depósito':'Retiro'))}</b><small>${E(gname(t.goal))}</small></span><span class="r"><span class="num ${t.type}">${s}${money(t.amt)}</span><small>${dl(t.date)}</small></span></button>`}
+
+function chart(){const ks=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);ks.push([ymd(d).slice(0,7),d.toLocaleDateString('es-MX',{month:'short'}).replace('.','')])}
+ const v=ks.map(k=>S.tx.filter(t=>t.date.startsWith(k[0])).reduce((a,t)=>a+sg(t),0));
+ const mp=Math.max(0,...v),mn=Math.max(0,...v.map(x=>-x)),s=84/Math.max(1,mp+mn),base=6+mp*s;
+ let o=`<svg viewBox="0 0 300 126" width="100%" role="img" aria-label="Ahorro neto de los últimos seis meses"><line x1="0" x2="300" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+ v.forEach((x,i)=>{const h=Math.max(x===0?0:3,Math.abs(x)*s),y=x>=0?base-h:base;
+  o+=`<rect x="${i*50+11}" y="${y}" width="28" height="${h}" rx="5" fill="${x>=0?'var(--brand)':'var(--out)'}"><title>${E(ks[i][1])}: ${money(x)}</title></rect><text x="${i*50+25}" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mut)">${E(ks[i][1])}</text>`});
+ return o+'</svg>'}
+
+function evo(){if(!S.tx.length)return '';
+ const L=S.tx.slice().sort((a,b)=>a.date.localeCompare(b.date)),r=[0];L.forEach(t=>r.push(r[r.length-1]+sg(t)));
+ const mx=Math.max(...r),n=r.length,now=r[n-1],X=i=>10+i*(280/(n-1)),Y=v=>104-(mx>0?v/mx*84:0),pts=r.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1));
+ let o=`<svg viewBox="0 0 300 130" width="100%" role="img" aria-label="Evolución de tu ahorro"><line x1="10" x2="290" y1="${Y(mx)}" y2="${Y(mx)}" stroke="var(--mut)" stroke-dasharray="3 4" opacity=".6"/><text x="10" y="${Y(mx)-6}" font-size="11" font-weight="700" fill="var(--mut)">Máximo ${money(mx)}</text>`;
+ o+=`<path d="M${pts.join(' L')} L${X(n-1)},104 L10,104Z" fill="var(--brand)" fill-opacity=".14"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+ L.forEach((t,i)=>{if(n<=40||i===n-2)o+=`<circle cx="${X(i+1).toFixed(1)}" cy="${Y(r[i+1]).toFixed(1)}" r="${i===n-2?5:3.5}" fill="${t.type==='in'?'var(--brand)':'var(--out)'}" stroke="var(--card)" stroke-width="1.5"><title>${E(dl(t.date))}: ${money(r[i+1])}</title></circle>`});
+ o+=`<text x="10" y="124" font-size="11" font-weight="700" fill="var(--mut)">${E(dl(L[0].date))}</text><text x="290" y="124" text-anchor="end" font-size="11" font-weight="700" fill="var(--mut)">${E(dl(L[n-2].date))}</text></svg>`;
+ const d=mx-now;
+ return `<div class="card"><h2>Evolución de tu ahorro</h2><small>${d>1e-9?`Estás ${money(d)} por debajo de tu máximo. Los puntos rojos son retiros.`:'Vas en tu máximo. Cada punto es un movimiento.'}</small>${o}</div>`}
+function vHome(){const mk=ymd(new Date()).slice(0,7),mt=S.tx.filter(t=>t.date.startsWith(mk));
+ const inn=sum(mt.filter(t=>t.type==='in')),out=sum(mt.filter(t=>t.type==='out')),net=inn-out;
+ let h=`<h1>Mis ahorros</h1><section class="hero"><div style="font-weight:700;opacity:.85">Ahorro total</div><div class="big num">${money(bal())}</div><div class="row"><span class="pill">+${money(inn)} este mes</span><span class="pill">−${money(out)} retirado</span></div><div class="row" style="margin-top:12px"><button class="hb" data-a="add">+ Depositar</button><button class="hb" data-a="withdraw">− Retirar</button></div>`;
+ if(S.monthly>0)h+=`<div class="mp"><div class="bar"><i style="width:${Math.min(100,Math.max(0,net/S.monthly*100))}%"></i></div><small>${money(Math.max(0,net))} de ${money(S.monthly)} del objetivo mensual</small></div>`;
+ h+='</section>';
+ if(!S.tx.length&&!S.goals.length)return h+`<div class="card"><h2>Empieza a ahorrar</h2><p class="lbl">Crea una meta y registra tu primer depósito para ver tu avance aquí.</p><div class="two"><button class="btn" data-a="newgoal">Crear meta</button><button class="btn ghost" data-a="add">Registrar depósito</button></div></div>`;
+ h+=evo();h+=`<div class="card"><h2>Últimos 6 meses</h2><small>Depósitos menos retiros</small>${chart()}</div>`;
+ h+=`<div class="sh"><h2>Metas</h2><button class="lnk" data-a="tab" data-v="goals">Ver todas</button></div><div class="card" style="margin-top:8px;padding-top:4px;padding-bottom:4px">${S.goals.length?S.goals.slice(0,3).map(goalRow).join(''):'<div class="empty">Aún no tienes metas.</div>'}</div>`;
+ h+=`<div class="sh"><h2>Últimos movimientos</h2><button class="lnk" data-a="tab" data-v="moves">Ver todos</button></div><div class="card" style="margin-top:8px;padding-top:4px;padding-bottom:4px">${S.tx.length?sorted().slice(0,4).map(txRow).join(''):'<div class="empty">Sin movimientos todavía.</div>'}</div>`;
+ return h}
+
+function vGoals(){return `<h1>Metas<button class="btn sm" data-a="newgoal">Nueva meta</button></h1><div class="card" style="margin-top:0;padding-top:4px;padding-bottom:4px">${S.goals.length?S.goals.map(goalRow).join(''):'<div class="empty">Crea una meta para saber cuánto te falta y cuánto apartar cada mes.</div>'}</div>`}
+
+function vMoves(){const f=(v,l)=>`<button class="btn sm ${filter===v?'':'ghost'}" data-a="filter" data-v="${v}">${l}</button>`;
+ let h=`<h1>Historial</h1><div class="f" style="display:flex;gap:8px">${f('all','Todos')}${f('in','Depósitos')}${f('out','Retiros')}</div>`;
+ const L=sorted().filter(t=>filter==='all'||t.type===filter);
+ if(!L.length)return h+'<div class="empty">Sin movimientos. Toca + para registrar el primero.</div>';
+ let last='';L.forEach(t=>{if(t.date!==last){if(last)h+='</div>';last=t.date;h+=`<div class="dh">${dl(t.date)}</div><div class="card" style="margin-top:6px;padding-top:4px;padding-bottom:4px">`}h+=txRow(t)});
+ return h+'</div>'}
+
+function vSettings(){const o=(a,v)=>a.map(c=>`<option value="${c[0]}" ${c[0]===v?'selected':''}>${c[1]}</option>`).join('');
+ return `<h1>Ajustes</h1><div class="card" style="margin-top:0"><label for="s-cur" style="margin-top:0">Moneda</label><select id="s-cur" data-set="cur">${CUR.map(c=>`<option value="${c[0]}" ${c[0]===S.cur?'selected':''}>${c[1]} (${c[0]})</option>`).join('')}</select>
+ <label for="s-th">Apariencia</label><select id="s-th" data-set="theme">${o([['auto','Automática'],['light','Clara'],['dark','Oscura']],S.theme)}</select>
+ <label for="s-mo">Objetivo de ahorro mensual</label><input id="s-mo" data-set="monthly" inputmode="decimal" value="${S.monthly||''}" placeholder="Opcional"></div>
+ <div class="card"><h2>Aplicación</h2><p class="lbl" id="offline-status">Tus datos se guardan en este dispositivo. Puedes usar la aplicación sin conexión después de la primera carga.</p><button class="btn" id="install-app" type="button" style="display:none">Instalar aplicación</button><button class="btn ghost" id="share-app" type="button">Compartir aplicación</button></div>
+  <div class="card"><h2>Tus datos</h2><p class="lbl">Tus metas y movimientos se guardan automáticamente en este dispositivo. No se envían a una cuenta externa.</p><button class="btn del" data-a="reset">Borrar todos los datos</button></div>`}
+
+function render(){$('#main').innerHTML=({home:vHome,goals:vGoals,moves:vMoves,settings:vSettings})[view]();$$('nav [data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===view))}
+
+function txSheet(type,goal){curType=type;
+ sheet(`<h2>Nuevo movimiento</h2><div class="seg"><button data-a="seg" data-v="in" class="${type==='in'?'on':''}">Depósito</button><button data-a="seg" data-v="out" class="${type==='out'?'on':''}">Retiro</button></div>
+ <label for="f-amt">Monto</label><input id="f-amt" class="amt" inputmode="decimal" placeholder="0.00" autocomplete="off">
+ <label for="f-goal">Meta</label><select id="f-goal"><option value="">Ahorro general</option>${S.goals.map(g=>`<option value="${g.id}" ${g.id===goal?'selected':''}>${E(g.icon)} ${E(g.name)}</option>`).join('')}</select>
+ <label for="f-date">Fecha</label><input id="f-date" type="date" value="${ymd(new Date())}">
+ <div id="why"></div>
+ <div class="err" id="err"></div><button class="btn" data-a="savetx">Guardar movimiento</button>`);whyUI()}
+function whyUI(){const v=($('#f-note')||{}).value||'';
+ $('#why').innerHTML=curType==='out'?`<label for="f-note">¿Por qué lo retiras?</label><div class="chips rc" style="margin-bottom:10px">${['Emergencia','Gasto médico','Compra','Deuda'].map(r=>`<button data-a="why" data-v="${r}">${r}</button>`).join('')}</div><input id="f-note" maxlength="80" placeholder="Escribe el motivo" value="${E(v)}">`:`<label for="f-note">Nota (opcional)</label><input id="f-note" maxlength="60" placeholder="Ej. Quincena, regalo…" value="${E(v)}">`}
+
+function goalForm(g){curIcon=g?g.icon:ICONS[0];editing=g?g.id:null;
+ sheet(`<h2>${g?'Editar meta':'Nueva meta'}</h2><label for="g-name">Nombre</label><input id="g-name" maxlength="40" value="${g?E(g.name):''}" placeholder="Ej. Viaje a la playa">
+ <label for="g-target">Monto objetivo</label><input id="g-target" inputmode="decimal" value="${g?g.target:''}" placeholder="0.00">
+ <label for="g-date">Fecha límite (opcional)</label><input id="g-date" type="date" value="${g&&g.date?g.date:''}">
+ <label>Ícono</label><div class="chips">${ICONS.map(i=>`<button data-a="icon" data-v="${i}" class="${i===curIcon?'on':''}">${i}</button>`).join('')}</div>
+ <div class="err" id="err"></div><button class="btn" data-a="savegoal">Guardar meta</button>`)}
+
+const err=m=>{$('#err').textContent=m};
+const act={
+ tab:v=>{view=v;render();scrollTo(0,0)},
+ filter:v=>{filter=v;render()},
+ add:()=>txSheet('in',''),withdraw:()=>txSheet('out',''),why:v=>{$('#f-note').value=v},newgoal:()=>goalForm(),
+ dep:id=>txSheet('in',id),ret:id=>txSheet('out',id),
+ seg:(v,b)=>{curType=v;$$('.seg button').forEach(x=>x.classList.toggle('on',x===b));whyUI()},
+ icon:(v,b)=>{curIcon=v;$$('.chips button').forEach(x=>x.classList.toggle('on',x===b))},
+ savetx:()=>{const amt=num($('#f-amt').value),goal=$('#f-goal').value,date=$('#f-date').value,note=$('#f-note').value.trim();
+  if(!(amt>0))return err('Escribe un monto mayor a cero.');
+  if(!date)return err('Elige una fecha.');
+  if(curType==='out'&&!note)return err('Cuéntanos por qué retiras este dinero.');
+  if(curType==='out'&&amt>bal(goal)+1e-9)return err(`Solo hay ${money(Math.max(0,bal(goal)))} disponibles en ${goal?'esta meta':'el ahorro general'}.`);
+  S.tx.push({id:uid(),type:curType,amt:Math.round(amt*100)/100,goal,note,date});save();closeSheet();render();toast(curType==='in'?'Depósito guardado':'Retiro guardado')},
+ savegoal:()=>{const name=$('#g-name').value.trim(),target=num($('#g-target').value),date=$('#g-date').value;
+  if(!name)return err('Escribe un nombre para la meta.');
+  if(!(target>0))return err('Escribe un monto objetivo mayor a cero.');
+  if(editing){Object.assign(S.goals.find(g=>g.id===editing),{name,target,date,icon:curIcon})}else S.goals.push({id:uid(),name,target,date,icon:curIcon});
+  save();closeSheet();render();toast('Meta guardada')},
+ goal:id=>{const g=S.goals.find(x=>x.id===id);if(!g)return;
+  const s=Math.max(0,bal(id)),left=Math.max(0,g.target-s),p=Math.min(100,s/g.target*100);let tip;
+  if(left<=0)tip='Meta alcanzada.';
+  else if(g.date){const d=ld(g.date)-new Date(),n=Math.ceil(d/(30.44*864e5));tip=d<=0?'La fecha ya pasó. Ajusta la fecha o sigue aportando.':`Te faltan ${money(left)}. Aparta ${money(left/Math.max(1,n))} al mes para llegar a tiempo.`}
+  else tip=`Te faltan ${money(left)}.`;
+  sheet(`<div class="gh"><span class="ic big">${E(g.icon)}</span><div><h2>${E(g.name)}</h2><small>${g.date?'Fecha límite: '+dl(g.date):'Sin fecha límite'}</small></div></div>
+  <div class="big2 num">${money(s)}</div><small>de ${money(g.target)}</small><div class="bar thick"><i style="width:${p}%"></i></div><p class="tip">${tip}</p>
+  <div class="two"><button class="btn" data-a="dep" data-v="${id}">Depositar</button><button class="btn ghost" data-a="ret" data-v="${id}">Retirar</button></div>
+  <button class="btn ghost" data-a="editgoal" data-v="${id}">Editar meta</button><button class="btn del" data-a="delgoal" data-v="${id}">Eliminar meta</button>`)},
+ editgoal:id=>goalForm(S.goals.find(g=>g.id===id)),
+ delgoal:(id,b)=>sure(b,()=>{S.tx.forEach(t=>{if(t.goal===id)t.goal=''});S.goals=S.goals.filter(g=>g.id!==id);save();closeSheet();render();toast('Meta eliminada. Su dinero pasó al ahorro general.')}),
+ tx:id=>{const t=S.tx.find(x=>x.id===id);if(!t)return;const s=t.type==='in'?'+':'−';
+  sheet(`<h2>${t.type==='in'?'Depósito':'Retiro'}</h2><div class="big2 num ${t.type}" style="margin:8px 0">${s}${money(t.amt)}</div>
+  <div class="row2"><small>Meta</small><b>${E(gname(t.goal))}</b></div><div class="row2"><small>Fecha</small><b>${dl(t.date)}</b></div>${t.note?`<div class="row2"><small>${t.type==='out'?'Motivo':'Nota'}</small><b>${E(t.note)}</b></div>`:''}
+  <button class="btn del" data-a="deltx" data-v="${id}">Eliminar movimiento</button>`)},
+ deltx:(id,b)=>{const t=S.tx.find(x=>x.id===id);if(t.type==='in'&&bal(t.goal)-t.amt<-1e-9)return toast('Ese depósito ya se usó en retiros. Elimina primero el retiro.');
+  sure(b,()=>{S.tx=S.tx.filter(x=>x.id!==id);save();closeSheet();render();toast('Movimiento eliminado')})},
+ reset:(v,b)=>sure(b,()=>{S.goals=[];S.tx=[];S.monthly=0;save();render();toast('Datos borrados')})
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset.v,b)});
+document.addEventListener('change',e=>{const k=e.target.dataset.set;if(!k)return;S[k]=k==='monthly'?(num(e.target.value)||0):e.target.value;if(k==='theme')theme();save();render()});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)}}catch(e){}
+theme();render();
+
+
+// La aplicación funciona de forma local: los datos se guardan en localStorage.
+synced=false;
+
+// Registro del service worker para habilitar el uso sin conexión.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => {
+        const status = document.getElementById("offline-status");
+        if (status) status.textContent = "Aplicación preparada para funcionar sin conexión. Tus datos permanecen en este dispositivo.";
+      })
+      .catch(() => {
+        const status = document.getElementById("offline-status");
+        if (status) status.textContent = "No se pudo activar el modo sin conexión. Abre la aplicación desde GitHub Pages mediante HTTPS.";
+      });
+  });
+}
+
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  const btn = document.getElementById("install-app");
+  if (btn) btn.style.display = "block";
+});
+document.addEventListener("click", async (event) => {
+  if (event.target.id === "install-app") {
+    if (!installPrompt) {
+      toast("Usa el menú del navegador y elige «Instalar aplicación» o «Añadir a pantalla de inicio».");
+      return;
+    }
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    event.target.style.display = "none";
+  }
+  if (event.target.id === "share-app" && navigator.share) {
+    try { await navigator.share({title: "Mis ahorros", text: "Mi aplicación de control de ahorros", url: location.href}); }
+    catch (_) {}
+  } else if (event.target.id === "share-app") {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      toast("Enlace copiado");
+    } catch (_) {
+      toast("Copia el enlace desde la barra del navegador.");
+    }
+  }
+});
+window.addEventListener("appinstalled", () => toast("Mis ahorros se instaló correctamente."));
+
+</script>
+</body>
+</html>
